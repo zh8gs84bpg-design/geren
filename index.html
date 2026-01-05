@@ -251,21 +251,21 @@
             <h2 class="section-title" data-aos="fade-up">经历时间线</h2>
             <div class="timeline-container">
                 <div class="timeline-item" data-aos="fade-up" data-aos-delay="100">
-                    <div class="timeline-year">2024</div>
+                    <div class="timeline-year">2025</div>
                     <div class="timeline-content">
                         <h3 class="timeline-title">武汉理工大学</h3>
-                        <p class="timeline-description">智能经济专业本科在读</p>
+                        <p class="timeline-description">分流学习智能经济</p>
                     </div>
                 </div>
                 <div class="timeline-item" data-aos="fade-up" data-aos-delay="200">
-                    <div class="timeline-year">2023</div>
+                    <div class="timeline-year">2024</div>
                     <div class="timeline-content">
                         <h3 class="timeline-title">高考</h3>
                         <p class="timeline-description">考入武汉理工大学</p>
                     </div>
                 </div>
                 <div class="timeline-item" data-aos="fade-up" data-aos-delay="300">
-                    <div class="timeline-year">2020</div>
+                    <div class="timeline-year">2021</div>
                     <div class="timeline-content">
                         <h3 class="timeline-title">高中</h3>
                         <p class="timeline-description">开始接触经济学和编程</p>
@@ -345,6 +345,798 @@
     <!-- 外部资源JS -->
     <script src="https://unpkg.com/particles.js@2.0.0/particles.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- 管理员按钮样式 -->
+    <style>
+        /* Admin按钮样式 */
+        .admin-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(54, 209, 220, 0.3);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+        
+        .admin-btn:hover {
+            opacity: 1;
+            background: rgba(54, 209, 220, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        /* 编辑模式样式 */
+        .edit-mode {
+            border: 2px dashed #36D1DC;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(54, 209, 220, 0.1);
+        }
+        
+        .edit-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 1px solid #5B86E5;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 16px;
+            line-height: 1.6;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        
+        .save-btn {
+            display: inline-block;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .save-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+        
+        /* 打印样式优化 */
+        @media print {
+            /* 隐藏不需要的元素 */
+            .btn-secondary:nth-child(3), /* 下载简历按钮 */
+            .admin-btn, /* Admin按钮 */
+            .views-count, /* 浏览量统计 */
+            .space-illustrations, /* 太空插图 */
+            .particles /* 粒子背景 */ {
+                display: none !important;
+            }
+            
+            /* 优化打印背景 */
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            
+            /* 确保所有区块背景为白色 */
+            .section {
+                background-color: white !important;
+                color: black !important;
+            }
+            
+            /* 优化文字颜色 */
+            p, h1, h2, h3, h4, h5, h6 {
+                color: black !important;
+            }
+            
+            /* 移除不必要的阴影和边框 */
+            .skill-card, .interest-card, .project-card {
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                background: white !important;
+            }
+            
+            /* 确保页脚文字清晰 */
+            .footer {
+                background-color: white !important;
+                color: black !important;
+                border-top: 1px solid #ddd !important;
+            }
+            
+            /* 优化导航栏 */
+            .navbar {
+                background: white !important;
+                color: black !important;
+                border-bottom: 1px solid #ddd !important;
+            }
+            
+            .nav-links a {
+                color: black !important;
+            }
+        }
+    </style>
+    
+    <!-- Admin按钮 -->
+    <button class="admin-btn">Admin</button>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC8s5mVUy7v4fzg1BZbbdTVQEfhg2HKBX0",
+            authDomain: "gerenwangye.firebaseapp.com",
+            projectId: "gerenwangye",
+            storageBucket: "gerenwangye.firebasestorage.app",
+            messagingSenderId: "778896866342",
+            appId: "1:778896866342:web:3f93cc5910042098ccbae7"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        // Initialize Firestore
+        const db = getFirestore(app);
+
+        // 全局变量
+        let isEditMode = false;
+        let currentIntro = "";
+        let heroDescriptionElement = null;
+        let originalHeroDescriptionElement = null;
+        let currentData = {};
+
+        // DOM加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            originalHeroDescriptionElement = document.querySelector('.hero-description');
+            heroDescriptionElement = originalHeroDescriptionElement;
+            const aboutText = document.querySelector('.about-info p:first-child');
+            const footerText = document.querySelector('.footer-text p');
+            let viewsElement = null;
+            
+            // 监听site_stats/homepage文档
+            const homepageDocRef = doc(db, "site_stats", "homepage");
+            
+            onSnapshot(homepageDocRef, async (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    // 保存当前数据，用于编辑模式
+                    currentData = {
+                        name: data.name || "刘鑫磊",
+                        title: data.title || "武汉理工大学智能经济专业学生",
+                        intro: data.intro || "专注智能经济交叉领域学习，喜欢用数据视角分析问题，热爱生活中的体育、地理与历史",
+                        about: data.about || "大家好，我是刘鑫磊，武汉理工大学2024级智能经济专业在读学生。专注智能经济交叉领域学习，喜欢用数据视角分析问题，也热爱生活中的体育、地理与历史，欢迎交流～",
+                        footer: data.footer || "© 2024 刘鑫磊. 保留所有权利.",
+                        projects: data.projects || [
+                            {
+                                id: "1",
+                                title: "智能经济建模",
+                                description: "智能经济交叉领域建模项目，使用数据视角分析经济问题",
+                                tags: ["Python", "数据分析", "机器学习"]
+                            },
+                            {
+                                id: "2",
+                                title: "数据分析工具",
+                                description: "使用数据分析工具进行数据可视化和分析的项目",
+                                tags: ["Excel", "SQL", "Tableau"]
+                            },
+                            {
+                                id: "3",
+                                title: "编程基础",
+                                description: "使用编程基础构建的网页和应用项目",
+                                tags: ["HTML", "CSS", "JavaScript"]
+                            }
+                        ],
+                        skills: data.skills || [
+                            {
+                                id: "1",
+                                title: "智能经济建模",
+                                icon: "brain",
+                                progress: 80,
+                                link: "skills/intelligent-modeling.html"
+                            },
+                            {
+                                id: "2",
+                                title: "数据分析工具",
+                                icon: "chart-bar",
+                                progress: 75,
+                                link: "skills/data-analysis.html"
+                            },
+                            {
+                                id: "3",
+                                title: "编程基础",
+                                icon: "code",
+                                progress: 70,
+                                link: "skills/programming-fundamentals.html"
+                            },
+                            {
+                                id: "4",
+                                title: "经济学核心知识",
+                                icon: "book",
+                                progress: 85,
+                                link: "skills/economics-core.html"
+                            }
+                        ],
+                        interests: data.interests || [
+                            {
+                                id: "1",
+                                title: "足球",
+                                icon: "futbol",
+                                description: "从小就热爱足球，常关注国内外足球赛事，喜欢分析球队战术和球员表现",
+                                link: "interests/football.html"
+                            },
+                            {
+                                id: "2",
+                                title: "旅游",
+                                icon: "map-marked-alt",
+                                description: "因热爱地理，喜欢到各地旅游，探索不同的自然景观和人文地标",
+                                link: "interests/travel.html"
+                            },
+                            {
+                                id: "3",
+                                title: "历史",
+                                icon: "book-open",
+                                description: "偏爱中国古代史与世界近现代史，喜欢通过书籍、纪录片探索历史脉络",
+                                link: "interests/history.html"
+                            }
+                        ],
+                        timeline: data.timeline || [
+                            {
+                                id: "1",
+                                year: "2025",
+                                title: "武汉理工大学",
+                                description: "分流学习智能经济"
+                            },
+                            {
+                                id: "2",
+                                year: "2024",
+                                title: "高考",
+                                description: "考入武汉理工大学"
+                            },
+                            {
+                                id: "3",
+                                year: "2021",
+                                title: "高中",
+                                description: "开始接触经济学和编程"
+                            }
+                        ]
+                    };
+                    
+                    // 更新页面内容
+                    if (!isEditMode) {
+                        // 更新英雄区域
+                        const heroTitle = document.querySelector('.hero-title');
+                        const heroSubtitle = document.querySelector('.hero-subtitle');
+                        if (heroTitle) heroTitle.textContent = currentData.name;
+                        if (heroSubtitle) heroSubtitle.textContent = currentData.title;
+                        if (heroDescriptionElement) heroDescriptionElement.textContent = currentData.intro;
+                        
+                        // 更新关于我区域
+                        if (aboutText) aboutText.textContent = currentData.about;
+                        
+                        // 更新页脚
+                        if (footerText) {
+                            // 清除旧的页脚内容
+                            footerText.innerHTML = currentData.footer;
+                            
+                            // 添加浏览量
+                            viewsElement = document.createElement('span');
+                            viewsElement.className = 'views-count';
+                            viewsElement.innerHTML = ` | 浏览量: ${data.views || 0}`;
+                            footerText.appendChild(viewsElement);
+                        }
+                        
+                        // 更新技能列表
+                        const skillsGrid = document.querySelector('.skills-grid');
+                        if (skillsGrid) {
+                            // 清空现有技能
+                            skillsGrid.innerHTML = '';
+                            
+                            // 添加技能
+                            currentData.skills.forEach((skill, index) => {
+                                const skillCardLink = document.createElement('a');
+                                skillCardLink.href = skill.link;
+                                skillCardLink.className = 'skill-card-link';
+                                
+                                const skillCard = document.createElement('div');
+                                skillCard.className = 'skill-card';
+                                skillCard.setAttribute('data-aos', 'fade-up');
+                                skillCard.setAttribute('data-aos-delay', `${(index + 1) * 100}`);
+                                
+                                skillCard.innerHTML = `
+                                    <div class="skill-icon">
+                                        <i class="fas fa-${skill.icon}"></i>
+                                    </div>
+                                    <h3 class="skill-title">${skill.title}</h3>
+                                    <div class="skill-progress">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: ${skill.progress}%"></div>
+                                        </div>
+                                        <span class="progress-text">${skill.progress}%</span>
+                                    </div>
+                                `;
+                                
+                                skillCardLink.appendChild(skillCard);
+                                skillsGrid.appendChild(skillCardLink);
+                            });
+                        }
+                        
+                        // 更新兴趣列表
+                        const interestsGrid = document.querySelector('.interests-grid');
+                        if (interestsGrid) {
+                            // 清空现有兴趣
+                            interestsGrid.innerHTML = '';
+                            
+                            // 添加兴趣
+                            currentData.interests.forEach((interest, index) => {
+                                const interestCardLink = document.createElement('a');
+                                interestCardLink.href = interest.link;
+                                interestCardLink.className = 'interest-card-link';
+                                
+                                const interestCard = document.createElement('div');
+                                interestCard.className = 'interest-card';
+                                interestCard.setAttribute('data-aos', 'fade-up');
+                                interestCard.setAttribute('data-aos-delay', `${(index + 1) * 100}`);
+                                
+                                interestCard.innerHTML = `
+                                    <div class="interest-icon">
+                                        <i class="fas fa-${interest.icon}"></i>
+                                    </div>
+                                    <h3 class="interest-title">${interest.title}</h3>
+                                    <p class="interest-description">${interest.description}</p>
+                                `;
+                                
+                                interestCardLink.appendChild(interestCard);
+                                interestsGrid.appendChild(interestCardLink);
+                            });
+                        }
+                        
+                        // 更新项目列表
+                        const projectsGrid = document.querySelector('.projects-grid');
+                        if (projectsGrid) {
+                            // 清空现有项目
+                            projectsGrid.innerHTML = '';
+                            
+                            // 添加项目
+                            currentData.projects.forEach((project, index) => {
+                                const projectCard = document.createElement('div');
+                                projectCard.className = 'project-card';
+                                projectCard.setAttribute('data-aos', 'fade-up');
+                                projectCard.setAttribute('data-aos-delay', `${(index + 1) * 100}`);
+                                
+                                projectCard.innerHTML = `
+                                    <div class="project-image">
+                                        <i class="fas fa-${['brain', 'chart-bar', 'code'][index % 3]}"></i>
+                                    </div>
+                                    <div class="project-content">
+                                        <h3 class="project-title">${project.title}</h3>
+                                        <div class="project-tags">
+                                            ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                                        </div>
+                                        <p class="project-description">${project.description}</p>
+                                        <a href="projects/${['intelligent-modeling', 'data-analysis', 'programming-fundamentals'][index % 3]}.html" class="project-link">查看详情</a>
+                                    </div>
+                                `;
+                                
+                                projectsGrid.appendChild(projectCard);
+                            });
+                        }
+                        
+                        // 更新时间线
+                        const timelineContainer = document.querySelector('.timeline-container');
+                        if (timelineContainer) {
+                            // 清空现有时间线
+                            timelineContainer.innerHTML = '';
+                            
+                            // 添加时间线项目
+                            currentData.timeline.forEach((item, index) => {
+                                const timelineItem = document.createElement('div');
+                                timelineItem.className = 'timeline-item';
+                                timelineItem.setAttribute('data-aos', 'fade-up');
+                                timelineItem.setAttribute('data-aos-delay', `${(index + 1) * 100}`);
+                                
+                                timelineItem.innerHTML = `
+                                    <div class="timeline-year">${item.year}</div>
+                                    <div class="timeline-content">
+                                        <h3 class="timeline-title">${item.title}</h3>
+                                        <p class="timeline-description">${item.description}</p>
+                                    </div>
+                                `;
+                                
+                                timelineContainer.appendChild(timelineItem);
+                            });
+                        }
+                    }
+                } else {
+                    // 如果文档不存在，创建它
+                    await setDoc(homepageDocRef, {
+                        views: 0,
+                        downloads: 0,
+                        name: "刘鑫磊",
+                        title: "武汉理工大学智能经济专业学生",
+                        intro: "专注智能经济交叉领域学习，喜欢用数据视角分析问题，热爱生活中的体育、地理与历史",
+                        about: "大家好，我是刘鑫磊，武汉理工大学2024级智能经济专业在读学生。专注智能经济交叉领域学习，喜欢用数据视角分析问题，也热爱生活中的体育、地理与历史，欢迎交流～",
+                        footer: "© 2024 刘鑫磊. 保留所有权利.",
+                        projects: [
+                            {
+                                id: "1",
+                                title: "智能经济建模",
+                                description: "智能经济交叉领域建模项目，使用数据视角分析经济问题",
+                                tags: ["Python", "数据分析", "机器学习"]
+                            },
+                            {
+                                id: "2",
+                                title: "数据分析工具",
+                                description: "使用数据分析工具进行数据可视化和分析的项目",
+                                tags: ["Excel", "SQL", "Tableau"]
+                            },
+                            {
+                                id: "3",
+                                title: "编程基础",
+                                description: "使用编程基础构建的网页和应用项目",
+                                tags: ["HTML", "CSS", "JavaScript"]
+                            }
+                        ],
+                        skills: [
+                            {
+                                id: "1",
+                                title: "智能经济建模",
+                                icon: "brain",
+                                progress: 80,
+                                link: "skills/intelligent-modeling.html"
+                            },
+                            {
+                                id: "2",
+                                title: "数据分析工具",
+                                icon: "chart-bar",
+                                progress: 75,
+                                link: "skills/data-analysis.html"
+                            },
+                            {
+                                id: "3",
+                                title: "编程基础",
+                                icon: "code",
+                                progress: 70,
+                                link: "skills/programming-fundamentals.html"
+                            },
+                            {
+                                id: "4",
+                                title: "经济学核心知识",
+                                icon: "book",
+                                progress: 85,
+                                link: "skills/economics-core.html"
+                            }
+                        ],
+                        interests: [
+                            {
+                                id: "1",
+                                title: "足球",
+                                icon: "futbol",
+                                description: "从小就热爱足球，常关注国内外足球赛事，喜欢分析球队战术和球员表现",
+                                link: "interests/football.html"
+                            },
+                            {
+                                id: "2",
+                                title: "旅游",
+                                icon: "map-marked-alt",
+                                description: "因热爱地理，喜欢到各地旅游，探索不同的自然景观和人文地标",
+                                link: "interests/travel.html"
+                            },
+                            {
+                                id: "3",
+                                title: "历史",
+                                icon: "book-open",
+                                description: "偏爱中国古代史与世界近现代史，喜欢通过书籍、纪录片探索历史脉络",
+                                link: "interests/history.html"
+                            }
+                        ],
+                        timeline: [
+                            {
+                                id: "1",
+                                year: "2025",
+                                title: "武汉理工大学",
+                                description: "分流学习智能经济"
+                            },
+                            {
+                                id: "2",
+                                year: "2024",
+                                title: "高考",
+                                description: "考入武汉理工大学"
+                            },
+                            {
+                                id: "3",
+                                year: "2021",
+                                title: "高中",
+                                description: "开始接触经济学和编程"
+                            }
+                        ]
+                    });
+                }
+            });
+            
+            // 页面加载时，浏览量+1
+            updateDoc(homepageDocRef, {
+                views: increment(1)
+            }).catch(error => {
+                console.error("Error incrementing views: ", error);
+            });
+            
+            // 添加下载简历按钮
+            const heroCta = document.querySelector('.hero-cta');
+            if (heroCta) {
+                const downloadBtn = document.createElement('a');
+                downloadBtn.href = '#';
+                downloadBtn.className = 'btn-secondary';
+                downloadBtn.innerHTML = '<i class="fas fa-download"></i> 下载简历';
+                downloadBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 下载计数+1
+                    updateDoc(homepageDocRef, {
+                        downloads: increment(1)
+                    }).catch(error => {
+                        console.error("Error incrementing downloads: ", error);
+                    });
+                    
+                    // 触发浏览器打印功能
+                    window.print();
+                });
+                heroCta.appendChild(downloadBtn);
+            }
+            
+            // 直接为Admin按钮添加点击事件，确保能正常工作
+            const adminBtn = document.querySelector('.admin-btn');
+            if (adminBtn) {
+                // 确保按钮可点击
+                adminBtn.style.pointerEvents = 'auto';
+                adminBtn.style.cursor = 'pointer';
+                adminBtn.style.zIndex = '9999';
+                
+                // 添加点击事件
+                adminBtn.onclick = function() {
+                    const password = prompt('请输入管理员密码：');
+                    if (password === '123456') {
+                        // 保存管理员状态到 localStorage
+                        localStorage.setItem('isAdmin', 'true');
+                        enterEditMode();
+                    } else if (password !== null) {
+                        alert('密码错误！');
+                    }
+                };
+            } else {
+                console.error('Admin button not found!');
+            }
+            
+            // 进入编辑模式
+            function enterEditMode() {
+                isEditMode = true;
+                
+                // 创建编辑容器
+                const editContainer = document.createElement('div');
+                editContainer.className = 'edit-mode';
+                editContainer.style.maxWidth = '800px';
+                editContainer.style.margin = '0 auto';
+                editContainer.style.padding = '30px';
+                editContainer.style.position = 'fixed';
+                editContainer.style.top = '50%';
+                editContainer.style.left = '50%';
+                editContainer.style.transform = 'translate(-50%, -50%)';
+                editContainer.style.background = 'var(--bg-primary)';
+                editContainer.style.borderRadius = '12px';
+                editContainer.style.boxShadow = '0 0 30px rgba(0, 0, 0, 0.5)';
+                editContainer.style.zIndex = '10000';
+                editContainer.style.overflow = 'auto';
+                editContainer.style.maxHeight = '90vh';
+                
+                // 创建编辑表单
+                editContainer.innerHTML = `
+                    <h2 style="margin-bottom: 20px; color: var(--accent-primary);">编辑模式</h2>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">姓名:</label>
+                        <input type="text" id="edit-name" class="edit-input" value="${currentData.name}" style="width: 100%; padding: 10px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); margin-bottom: 10px;">
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">职位:</label>
+                        <input type="text" id="edit-title" class="edit-input" value="${currentData.title}" style="width: 100%; padding: 10px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); margin-bottom: 10px;">
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">个人简介:</label>
+                        <textarea id="edit-intro" class="edit-textarea" style="width: 100%; min-height: 100px; padding: 15px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); font-size: 16px; line-height: 1.6; resize: vertical; margin-bottom: 10px;">${currentData.intro}</textarea>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">关于我:</label>
+                        <textarea id="edit-about" class="edit-textarea" style="width: 100%; min-height: 150px; padding: 15px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); font-size: 16px; line-height: 1.6; resize: vertical; margin-bottom: 10px;">${currentData.about}</textarea>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">页脚内容:</label>
+                        <input type="text" id="edit-footer" class="edit-input" value="${currentData.footer}" style="width: 100%; padding: 10px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); margin-bottom: 10px;">
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 15px; font-weight: 600;">项目列表:</label>
+                            <div id="projects-edit" style="margin-bottom: 15px;"></div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 15px; font-weight: 600;">专业能力列表 (每行格式: 标题,图标,进度,链接):</label>
+                            <textarea id="edit-skills" class="edit-textarea" style="width: 100%; min-height: 200px; padding: 15px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); font-size: 14px; line-height: 1.6; resize: vertical; margin-bottom: 10px;">${currentData.skills.map(skill => `${skill.title},${skill.icon},${skill.progress},${skill.link}`).join('\n')}</textarea>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 15px; font-weight: 600;">兴趣爱好列表 (每行格式: 标题,图标,描述,链接):</label>
+                            <textarea id="edit-interests" class="edit-textarea" style="width: 100%; min-height: 200px; padding: 15px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); font-size: 14px; line-height: 1.6; resize: vertical; margin-bottom: 10px;">${currentData.interests.map(interest => `${interest.title},${interest.icon},${interest.description},${interest.link}`).join('\n')}</textarea>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 15px; font-weight: 600;">经历时间线 (每行格式: 年份,标题,描述):</label>
+                            <textarea id="edit-timeline" class="edit-textarea" style="width: 100%; min-height: 200px; padding: 15px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-family); font-size: 14px; line-height: 1.6; resize: vertical; margin-bottom: 10px;">${currentData.timeline.map(item => `${item.year},${item.title},${item.description}`).join('\n')}</textarea>
+                        </div>
+                    
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button id="save-all" class="save-btn" style="margin-right: 10px;">保存所有</button>
+                        <button id="cancel-edit" class="save-btn" style="background: var(--text-muted);">取消</button>
+                    </div>
+                `;
+                
+                // 添加到body
+                document.body.appendChild(editContainer);
+                
+                // 保存引用，用于退出编辑模式
+                heroDescriptionElement = editContainer;
+                
+                // 填充项目编辑区域
+                const projectsEdit = document.getElementById('projects-edit');
+                currentData.projects.forEach((project, index) => {
+                    const projectEdit = document.createElement('div');
+                    projectEdit.className = 'project-edit';
+                    projectEdit.style.marginBottom = '20px';
+                    projectEdit.style.padding = '15px';
+                    projectEdit.style.border = '1px solid #5B86E5';
+                    projectEdit.style.borderRadius = '8px';
+                    projectEdit.style.background = 'var(--bg-secondary)';
+                    
+                    projectEdit.innerHTML = `
+                        <h3 style="margin-bottom: 10px; color: var(--accent-primary);">项目 ${index + 1}</h3>
+                        <div style="margin-bottom: 10px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">标题:</label>
+                            <input type="text" class="project-title-input" value="${project.title}" style="width: 100%; padding: 10px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-card); color: var(--text-primary); font-family: var(--font-family); margin-bottom: 10px;">
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">描述:</label>
+                            <textarea class="project-description-input" style="width: 100%; min-height: 80px; padding: 15px; border: 1px solid #5B86E5; border-radius: 8px; background: var(--bg-card); color: var(--text-primary); font-family: var(--font-family); font-size: 14px; line-height: 1.6; resize: vertical; margin-bottom: 10px;">${project.description}</textarea>
+                        </div>
+                    `;
+                    
+                    projectsEdit.appendChild(projectEdit);
+                });
+                
+                // 保存按钮点击事件
+                const saveBtn = document.getElementById('save-all');
+                saveBtn.addEventListener('click', async function() {
+                    try {
+                        // 获取所有编辑的值
+                        const name = document.getElementById('edit-name').value.trim();
+                        const title = document.getElementById('edit-title').value.trim();
+                        const intro = document.getElementById('edit-intro').value.trim();
+                        const about = document.getElementById('edit-about').value.trim();
+                        const footer = document.getElementById('edit-footer').value.trim();
+                        
+                        // 获取项目编辑值
+                        const projectTitles = document.querySelectorAll('.project-title-input');
+                        const projectDescriptions = document.querySelectorAll('.project-description-input');
+                        const updatedProjects = currentData.projects.map((project, index) => {
+                            return {
+                                ...project,
+                                title: projectTitles[index].value.trim(),
+                                description: projectDescriptions[index].value.trim()
+                            };
+                        });
+                        
+                        // 解析技能列表
+                        const skillsText = document.getElementById('edit-skills').value.trim();
+                        const updatedSkills = skillsText.split('\n').filter(line => line.trim() !== '').map((line, index) => {
+                            const [title, icon, progress, link] = line.split(',').map(item => item.trim());
+                            return {
+                                id: (index + 1).toString(),
+                                title: title || '未命名技能',
+                                icon: icon || 'star',
+                                progress: parseInt(progress) || 50,
+                                link: link || '#'
+                            };
+                        });
+                        
+                        // 解析兴趣列表
+                        const interestsText = document.getElementById('edit-interests').value.trim();
+                        const updatedInterests = interestsText.split('\n').filter(line => line.trim() !== '').map((line, index) => {
+                            const [title, icon, description, link] = line.split(',').map(item => item.trim());
+                            return {
+                                id: (index + 1).toString(),
+                                title: title || '未命名兴趣',
+                                icon: icon || 'star',
+                                description: description || '',
+                                link: link || '#'
+                            };
+                        });
+                        
+                        // 解析时间线
+                        const timelineText = document.getElementById('edit-timeline').value.trim();
+                        const updatedTimeline = timelineText.split('\n').filter(line => line.trim() !== '').map((line, index) => {
+                            const [year, title, description] = line.split(',').map(item => item.trim());
+                            return {
+                                id: (index + 1).toString(),
+                                year: year || '2024',
+                                title: title || '未命名事件',
+                                description: description || ''
+                            };
+                        });
+                        
+                        // 验证必填字段
+                        if (!name || !title || !intro || !about || !footer) {
+                            alert('所有字段都不能为空！');
+                            return;
+                        }
+                        
+                        // 更新所有数据到Firebase
+                        await updateDoc(homepageDocRef, {
+                            name,
+                            title,
+                            intro,
+                            about,
+                            footer,
+                            projects: updatedProjects,
+                            skills: updatedSkills,
+                            interests: updatedInterests,
+                            timeline: updatedTimeline
+                        });
+                        
+                        alert('保存成功！');
+                        exitEditMode();
+                    } catch (error) {
+                        console.error('Error saving all data: ', error);
+                        alert('保存失败，请稍后重试。');
+                    }
+                });
+                
+                // 取消按钮点击事件
+                const cancelBtn = document.getElementById('cancel-edit');
+                cancelBtn.addEventListener('click', function() {
+                    exitEditMode();
+                });
+            }
+            
+            // 退出编辑模式
+            function exitEditMode() {
+                if (!heroDescriptionElement) return;
+                
+                isEditMode = false;
+                
+                // 移除编辑容器
+                heroDescriptionElement.remove();
+                
+                // 重置引用
+                heroDescriptionElement = originalHeroDescriptionElement;
+            }
+        });
+    </script>
     <!-- 自定义脚本 -->
     <script src="js/scripts.js"></script>
 </body>

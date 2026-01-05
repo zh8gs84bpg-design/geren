@@ -278,11 +278,313 @@
         </div>
     </footer>
 
+    <!-- 管理员按钮样式 -->
+    <style>
+        /* Admin按钮样式 */
+        .admin-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(54, 209, 220, 0.3);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+        
+        .admin-btn:hover {
+            opacity: 1;
+            background: rgba(54, 209, 220, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        /* 编辑模式样式 */
+        .edit-mode {
+            border: 2px dashed #36D1DC;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(54, 209, 220, 0.1);
+        }
+        
+        .edit-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 1px solid #5B86E5;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 16px;
+            line-height: 1.6;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        
+        .save-btn {
+            display: inline-block;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        
+        .save-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+    </style>
+    
+    <!-- Admin按钮 -->
+    <button class="admin-btn" id="admin-edit-btn" style="display: none;">编辑页面</button>
+    
     <!-- 外部资源JS -->
     <script src="https://unpkg.com/particles.js@2.0.0/particles.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <!-- 自定义脚本 -->
     <script src="../js/scripts.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC8s5mVUy7v4fzg1BZbbdTVQEfhg2HKBX0",
+            authDomain: "gerenwangye.firebaseapp.com",
+            projectId: "gerenwangye",
+            storageBucket: "gerenwangye.firebasestorage.app",
+            messagingSenderId: "778896866342",
+            appId: "1:778896866342:web:3f93cc5910042098ccbae7"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        // Initialize Firestore
+        const db = getFirestore(app);
+
+        // 页面ID，用于标识不同的详情页
+        const pageId = 'detail_projects_data_analysis';
+        
+        // 全局变量
+        let isEditMode = false;
+        let currentContent = '';
+        
+        // DOM加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查是否是管理员
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+            const adminEditBtn = document.getElementById('admin-edit-btn');
+            
+            if (isAdmin && adminEditBtn) {
+                adminEditBtn.style.display = 'block';
+                
+                // 添加点击事件
+                adminEditBtn.onclick = function() {
+                    if (isEditMode) {
+                        exitEditMode();
+                    } else {
+                        enterEditMode();
+                    }
+                };
+            }
+            
+            // 监听文档变化
+            const pageDocRef = doc(db, "page_contents", pageId);
+            
+            onSnapshot(pageDocRef, async (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    currentContent = data.content;
+                    
+                    // 更新页面内容
+                    if (!isEditMode) {
+                        updatePageContent(data.content);
+                    }
+                } else {
+                    // 如果文档不存在，创建它
+                    const defaultContent = getDefaultPageContent();
+                    await setDoc(pageDocRef, {
+                        content: defaultContent,
+                        pageId: pageId,
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+            });
+        });
+        
+        // 获取默认页面内容
+        function getDefaultPageContent() {
+            return `{
+                "overview": "使用数据分析工具进行数据可视化和分析的项目。该项目旨在利用各种数据分析工具，对实际数据进行处理、分析和可视化，从中提取有价值的信息和见解。",
+                "description": "数据分析工具是用于收集、处理、分析和可视化数据的软件和技术，能够帮助用户从大量数据中提取有价值的信息和见解。\n\n本项目主要研究各种数据分析工具的使用方法和技巧，包括：\n- Excel高级功能的应用\n- SQL数据库查询和数据处理\n- Tableau数据可视化\n- Python数据分析库的使用\n\n通过本项目的学习和实践，我掌握了各种数据分析工具的基本使用方法，能够使用这些工具进行数据清洗、数据分析和数据可视化，为决策提供数据支持。",
+                "features": [
+                    "使用Excel进行数据处理和分析",
+                    "应用SQL进行数据库查询和数据处理",
+                    "使用Tableau进行数据可视化",
+                    "使用Python进行数据分析",
+                    "生成直观的数据报告"
+                ],
+                "techStack": [
+                    "Excel",
+                    "SQL",
+                    "Tableau",
+                    "Python",
+                    "Pandas",
+                    "Matplotlib",
+                    "Seaborn"
+                ]
+            }`;
+        }
+        
+        // 更新页面内容
+        function updatePageContent(contentJson) {
+            try {
+                const content = JSON.parse(contentJson);
+                
+                // 更新项目概述
+                const overviewElement = document.querySelector('.project-overview');
+                if (overviewElement) {
+                    overviewElement.textContent = content.overview;
+                }
+                
+                // 更新项目描述
+                const descriptionElement = document.querySelector('.project-description');
+                if (descriptionElement) {
+                    const paragraphs = content.description.split('\n\n');
+                    descriptionElement.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+                }
+                
+                // 更新项目特点
+                const featuresList = document.querySelector('.feature-list');
+                if (featuresList && content.features) {
+                    featuresList.innerHTML = '';
+                    content.features.forEach(feature => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<i class="fas fa-check-circle"></i> ${feature}`;
+                        featuresList.appendChild(li);
+                    });
+                }
+                
+                // 更新技术栈
+                const techStackList = document.querySelector('.tech-stack-list');
+                if (techStackList && content.techStack) {
+                    techStackList.innerHTML = '';
+                    content.techStack.forEach(tech => {
+                        const li = document.createElement('li');
+                        li.textContent = tech;
+                        techStackList.appendChild(li);
+                    });
+                }
+            } catch (error) {
+                console.error('Error parsing content:', error);
+            }
+        }
+        
+        // 进入编辑模式
+        function enterEditMode() {
+            isEditMode = true;
+            const adminEditBtn = document.getElementById('admin-edit-btn');
+            if (adminEditBtn) {
+                adminEditBtn.textContent = '保存页面';
+            }
+            
+            // 创建编辑容器
+            const editContainer = document.createElement('div');
+            editContainer.className = 'edit-mode';
+            editContainer.style.maxWidth = '800px';
+            editContainer.style.margin = '0 auto';
+            editContainer.style.padding = '30px';
+            editContainer.style.position = 'fixed';
+            editContainer.style.top = '50%';
+            editContainer.style.left = '50%';
+            editContainer.style.transform = 'translate(-50%, -50%)';
+            editContainer.style.background = 'var(--bg-primary)';
+            editContainer.style.borderRadius = '12px';
+            editContainer.style.boxShadow = '0 0 30px rgba(0, 0, 0, 0.5)';
+            editContainer.style.zIndex = '10000';
+            editContainer.style.overflow = 'auto';
+            editContainer.style.maxHeight = '90vh';
+            
+            editContainer.innerHTML = `
+                <h2 style="margin-bottom: 20px; color: var(--accent-primary);">编辑页面内容</h2>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 15px; font-weight: 600;">页面JSON内容:</label>
+                    <textarea id="edit-content" class="edit-textarea" style="width: 100%; min-height: 400px; font-family: monospace; font-size: 14px;">${currentContent}</textarea>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button id="save-page" class="save-btn">保存</button>
+                    <button id="cancel-edit" class="save-btn" style="background: var(--text-muted);">取消</button>
+                </div>
+            `;
+            
+            // 添加到body
+            document.body.appendChild(editContainer);
+            
+            // 保存按钮点击事件
+            const saveBtn = editContainer.querySelector('#save-page');
+            saveBtn.addEventListener('click', async function() {
+                try {
+                    const content = document.getElementById('edit-content').value.trim();
+                    
+                    // 验证JSON格式
+                    JSON.parse(content);
+                    
+                    // 更新数据到Firebase
+                    const pageDocRef = doc(db, "page_contents", pageId);
+                    await updateDoc(pageDocRef, {
+                        content: content,
+                        updatedAt: new Date().toISOString()
+                    });
+                    
+                    alert('保存成功！');
+                    exitEditMode();
+                } catch (error) {
+                    console.error('Error saving page content: ', error);
+                    if (error instanceof SyntaxError) {
+                        alert('JSON格式错误，请检查后重试。');
+                    } else {
+                        alert('保存失败，请稍后重试。');
+                    }
+                }
+            });
+            
+            // 取消按钮点击事件
+            const cancelBtn = editContainer.querySelector('#cancel-edit');
+            cancelBtn.addEventListener('click', function() {
+                exitEditMode();
+            });
+        }
+        
+        // 退出编辑模式
+        function exitEditMode() {
+            isEditMode = false;
+            const adminEditBtn = document.getElementById('admin-edit-btn');
+            if (adminEditBtn) {
+                adminEditBtn.textContent = '编辑页面';
+            }
+            
+            // 移除编辑容器
+            const editContainer = document.querySelector('.edit-mode');
+            if (editContainer) {
+                editContainer.remove();
+            }
+        }
+    </script>
     
     <!-- 初始化AOS动画 -->
     <script>
